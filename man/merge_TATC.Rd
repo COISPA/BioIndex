@@ -2,7 +2,7 @@
 % Please edit documentation in R/merge_TATC.r
 \name{merge_TATC}
 \alias{merge_TATC}
-\title{Merge TA and TC tables (haul-level lengthâ€“frequency data)}
+\title{Merge TA and TC tables (haul-level length-frequency data)}
 \usage{
 merge_TATC(
   ta,
@@ -12,7 +12,8 @@ merge_TATC(
   strata = BioIndex::strata_scheme,
   wd = NA,
   save = TRUE,
-  verbose = TRUE
+  verbose = TRUE,
+  rome_checks = FALSE
 )
 }
 \arguments{
@@ -22,9 +23,11 @@ merge_TATC(
 \item{tc}{A `data.frame`/`data.table` containing a full TC dataset
 (columns listed in `BioIndex::TC_cols`).}
 
-\item{species}{Character, MEDITS 7-letter code (e.g. `"ARISFOL"`).
-The first 4 characters are interpreted as *GENUS* and
-the last 3 as *SPECIES*.}
+\item{species}{Character. MEDITS 7-letter code (e.g. `"ARISFOL"`) or
+`"all"`. For a MEDITS code, the first 4 characters are
+interpreted as *GENUS* and the last 3 as *SPECIES*. If
+`species = "all"`, no species filter is applied to TC and
+all length-frequency records are retained.}
 
 \item{country}{Character vector of ISO-3 country codes to keep; use
 `"all"` (default) to keep every country present in `ta`.}
@@ -40,6 +43,10 @@ the last 3 as *SPECIES*.}
 `file.path(wd, "output")`.}
 
 \item{verbose}{Logical; if `TRUE` (default) prints progress messages.}
+
+\item{rome_checks}{Logical; if `TRUE`, runs the internal syntactic
+validation checks based on \code{RoME} version 0.2.3.
+Default is `FALSE`.}
 }
 \value{
 A `data.frame` in which each row represents one length-class
@@ -54,18 +61,25 @@ A `data.frame` in which each row represents one length-class
 Links haul metadata (TA) with length-frequency samples (TC),
 enabling the analysis of population demographic structure and the
 reconstruction of length-frequency distributions (LFD).
-The function keeps only valid hauls, runs all relevant quality checks
-(times, positions, wing opening, haul/date consistency) using internal
-validation functions (based on \code{RoME} version 0.2.3),
+The function keeps only valid hauls, optionally runs the relevant quality
+checks (times, positions, wing opening, haul/date consistency) using
+internal validation functions (based on \code{RoME} version 0.2.3),
 computes swept area, depth stratum, raising factors,
-abundance/biomass indicators, andâ€”optionallyâ€”writes the merged data.
+abundance/biomass indicators, and optionally writes the merged data.
 }
 \details{
-The code is identical to the official BioIndex routine.
+The code is identical to the official BioIndex routine, except for the
+targeted handling of `species = "all"` and the optional execution of the
+RoME-like syntactic checks.
 
 \strong{Data Validation:}
-The function performs syntactic data validation using internal
-implementations of the validation routines (based on \code{RoME} v0.2.3).
+RoME-like syntactic checks are skipped by default. Set
+`rome_checks = TRUE` to run the internal validation routines based on
+\code{RoME} v0.2.3.
+
+\strong{Species selection:}
+If `species = "all"`, the TC table is not filtered by `GENUS` and
+`SPECIES`; all species records are retained.
 
 \strong{Optimisations:}
 Includes two micro-optimisations: vectorised handling of missing `"NA NA"` entries
@@ -85,6 +99,14 @@ m_tc <- merge_TATC(
   tc       = TC,
   species  = "ARISFOL",
   country  = "ESP",
+  wd       = tempdir(),
+  save=FALSE
+)
+m_tc_all <- merge_TATC(
+  ta       = TA,
+  tc       = TC,
+  species  = "all",
+  country  = "all",
   wd       = tempdir(),
   save=FALSE
 )

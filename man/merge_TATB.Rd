@@ -12,84 +12,86 @@ merge_TATB(
   strata = BioIndex::strata_scheme,
   wd = NA,
   save = FALSE,
-  verbose = TRUE
+  verbose = TRUE,
+  rome_checks = FALSE
 )
 }
 \arguments{
-\item{ta}{A `data.frame`/`data.table` containing a full TA dataset
-(columns listed in `BioIndex::TA_cols`).}
+\item{ta}{A \code{data.frame} or \code{data.table} containing a full TA
+dataset.}
 
-\item{tb}{A `data.frame`/`data.table` containing a full TB dataset
-(columns listed in `BioIndex::TB_cols`).}
+\item{tb}{A \code{data.frame} or \code{data.table} containing a full TB
+dataset.}
 
-\item{species}{Character, MEDITS 7-letter code (e.g. `"ARISFOL"`).
-The first 4 characters are interpreted as *GENUS* and
-the last 3 as *SPECIES*.}
+\item{species}{Character. Either a MEDITS 7-letter code, e.g.
+\code{"ARISFOL"}, or \code{"all"}. If a species code is supplied, the first
+4 characters are interpreted as \code{GENUS} and the last 3 as
+\code{SPECIES}. If \code{species = "all"}, no species filter is applied to
+TB and abundance/biomass indicators are returned by haul and species.}
 
 \item{country}{Character vector of ISO-3 country codes to keep; use
-`"all"` (default) to keep every country present in `ta`.}
+\code{"all"} to keep every country present in \code{ta}.}
 
 \item{strata}{Depth-stratum reference table; default is
-`BioIndex::strata_scheme`.}
+\code{BioIndex::strata_scheme}.}
 
-\item{wd}{Working directory.  If `NA` (the default when
-`save     = FALSE`) no files are written.}
+\item{wd}{Working directory. If \code{NA}, a temporary directory is used.}
 
-\item{save}{Logical.  If `TRUE`, writes
-`"mergeTATB_<GENUS><SPECIES>.csv"` to
-`file.path(wd, "output")`.}
+\item{save}{Logical. If \code{TRUE}, writes the merged table to
+\code{file.path(wd, "output")}.}
 
-\item{verbose}{Logical; if `TRUE` (default) prints progress messages.}
+\item{verbose}{Logical; if \code{TRUE}, prints progress messages.}
+
+\item{rome_checks}{Logical; if \code{TRUE}, default, runs the internal
+syntactic validation checks based on \code{RoME} version 0.2.3 logic. If
+\code{FALSE}, skips these checks.}
 }
 \value{
-A `data.frame` with one row per haul and the following groups
-        of variables:
-        * **TA** metadata (haul position, times, depths, etc.)
-        * **TB** catch totals (numbers and weight)
-        * Calculated fields: mean lat/lon, swept area, depth stratum,
-          density (`N_h`, `N_km2`) and biomass (`kg_h`, `kg_km2`)
+A \code{data.frame} with TA metadata, TB catch totals and calculated
+fields including mean position, swept area, depth stratum, \code{N_h},
+\code{N_km2}, \code{kg_h} and \code{kg_km2}.
 }
 \description{
 Combines haul-level operational data (TA) with species catch data (TB),
 providing the essential foundation for calculating stratified abundance (N)
 and biomass (kg) indices.
-The function keeps only valid hauls, performs quality checks (times,
-positions, wing opening, haul/date consistency) using internal validation
-functions (based on \code{RoME} version 0.2.3), computes spatial means,
-swept area, depth stratum, biomass/density indicators, andâ€”optionallyâ€”writes
-the merged data to disk.
+The function keeps only valid hauls, optionally performs quality checks
+(times, positions, wing opening, haul/date consistency) using internal
+validation functions based on \code{RoME} version 0.2.3, computes spatial
+means, swept area, depth stratum, biomass/density indicators, and optionally
+writes the merged data to disk.
 }
 \details{
-The implementation mirrors the original BioIndex routine.
+The function follows the original BioIndex TA-TB merge workflow.
 
-\strong{Data Validation:}
-The function performs syntactic data validation using internal
-implementations of the validation routines (based on \code{RoME} v0.2.3).
+When \code{species = "all"}, all species records in TB are retained. The
+output may therefore contain multiple rows for the same haul, one for each
+species recorded in TB.
 
-\strong{Optimisations:}
-Includes two speed-ups: (1) vectorised replacement of missing `"NA NA"` records,
-(2) a single loop over depth strata instead of a nested haul Ã— stratum
-loop.  Results are identical to the reference routine.
-}
-\note{
-This version of \code{BioIndex} uses internal validation functions based on
-\strong{RoME version 0.2.3}. The package is fully self-sufficient and does
-not require external validation packages to be installed.
+Setting \code{rome_checks = FALSE} only skips the RoME-like syntactic
+validation block. The remaining merge logic is unchanged.
 }
 \examples{
-# Use internal data
 data("TA", package = "BioIndex")
 data("TB", package = "BioIndex")
+
 m_tb <- merge_TATB(
-  ta       = TA,
-  tb       = TB,
-  species  = "ARISFOL",
-  country  = "ITA",
-  wd       = tempdir(),
-  save     = FALSE
+  ta = TA,
+  tb = TB,
+  species = "ARISFOL",
+  country = "ITA",
+  wd = tempdir(),
+  save = FALSE
 )
-head(m_tb)
-}
-\seealso{
-[BioIndex] package documentation.
+
+m_tb_all <- merge_TATB(
+  ta = TA,
+  tb = TB,
+  species = "all",
+  country = "all",
+  wd = tempdir(),
+  save = FALSE,
+  rome_checks = FALSE
+)
+
 }

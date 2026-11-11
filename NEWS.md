@@ -87,3 +87,11 @@ Added an embedded Shiny application to the package: run_BioIndex_app(). It provi
             * Silenced rogue base R graphics rendering in functions like `Lquant()` that previously attempted to plot to the active screen device by default.
             * Refined graphical parameter restoration logic: `on.exit(suppressWarnings(par(oldpar)))` now explicitly strips the `new` attribute from `oldpar`, preventing 'calling par(new=TRUE) with no plot' warnings after execution.
             * Suppressed non-critical `ggplot2::stat_contour` warnings (such as 'Zero contours were generated') across spatial plotting functions to maintain a clean console output as per CRAN policies.
+
+# BioIndex v0.6.5
+  __Maintenance release__
+
+  * Fixed species selection in `merge_TATB()`, `merge_TATC()`, and `merge_TATBTC()` when `species = "all"`. The merge functions now retain all species records instead of incorrectly interpreting `"all"` as a MEDITS species code.
+  * Added the `rome_checks` argument to `merge_TATB()`, `merge_TATC()`, and `merge_TATBTC()` to allow users to run or skip the internal syntactic checks based on RoME v0.2.3 logic.
+  * Set `rome_checks = FALSE` as default in the updated merge functions, allowing users to bypass RoME-like syntactic checks unless explicitly requested with `rome_checks = TRUE`.
+  * Updated roxygen2 documentation for `merge_TATB()`, `merge_TATC()`, and `merge_TATBTC()` to describe the use of `species = "all"` and the new `rome_checks` argument.

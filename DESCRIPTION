@@ -1,8 +1,8 @@
 Package: BioIndex
 Type: Package
 Title: Biological Indicators and Indices for MEDITS Survey Data
-Version: 0.6.4
-Date: 2026-04-29
+Version: 0.6.5
+Date: 2026-07-23
 Authors@R: c(
     person("Walter", "Zupa", email = "zupa@fondazionecoispa.org", role = c("aut", "cre")),
     person("Loredana", "Casciaro", email = "casciaro@coispa.eu", role = "rev"),
