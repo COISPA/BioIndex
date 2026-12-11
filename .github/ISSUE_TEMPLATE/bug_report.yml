@@ -22,7 +22,7 @@ body:
     id: version
     attributes:
       label: BioIndex version
-      description: Enter the exact version, e.g. 3.6.
+      description: Enter the exact version, e.g. 0.6.5.
     validations:
       required: true
 
