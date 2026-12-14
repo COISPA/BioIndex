@@ -95,3 +95,8 @@ Added an embedded Shiny application to the package: run_BioIndex_app(). It provi
   * Added the `rome_checks` argument to `merge_TATB()`, `merge_TATC()`, and `merge_TATBTC()` to allow users to run or skip the internal syntactic checks based on RoME v0.2.3 logic.
   * Set `rome_checks = FALSE` as default in the updated merge functions, allowing users to bypass RoME-like syntactic checks unless explicitly requested with `rome_checks = TRUE`.
   * Updated roxygen2 documentation for `merge_TATB()`, `merge_TATC()`, and `merge_TATBTC()` to describe the use of `species = "all"` and the new `rome_checks` argument.
+
+# BioIndex v0.6.6
+  __Maintenance release__
+
+  * Fixed `MIW()` time-series plotting (`ylim` calculation) by adding `na.rm = TRUE` when computing `max_index` to prevent errors when `NA`/`NaN` values are present in the time series.

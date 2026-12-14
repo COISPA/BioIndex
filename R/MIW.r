@@ -484,7 +484,7 @@ MIW <- function(mTATB, GSA, country="all", depth_range, strata_scheme, stratific
     # plot timeseries of mean indices 1
     main <- paste(sspp,"_GSA",GSA,"_(",dependent,")-Random_Stratified_Sampling_",depth_range[1],"-",depth_range[2], " m", sep="")
     main.lab <- paste(sspp," GSA",GSA," (",dependent,")-RSS ",depth_range[1],"-",depth_range[2], " m", sep="")
-    max_index <- max(timeseries[,"MIW"]) + max(timeseries[!is.na(timeseries$sd),"sd"])*1.2
+    max_index <- max(timeseries[,"MIW"], na.rm = TRUE) + max(timeseries[!is.na(timeseries$sd),"sd"], na.rm = TRUE)*1.2
     if (save){
         write.table(timeseries, paste(wd,"/output/",main,"_Timeseries.csv", sep=""), sep=";", row.names = F)
     }
